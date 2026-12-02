@@ -102,7 +102,7 @@ Follow this execution flow:
    | 5 | Security & Compliance | `.env.example`, `vault` references, SAST/DAST tool configs (`.snyk`, `.trivyignore`), OAuth/JWT library deps, GDPR/SOC2 references in docs |
    | 6 | Versioning & Breaking Changes | `CHANGELOG.md`, version fields in manifests, `.changeset/`, `semantic-release` config, `.releaserc*`, API version prefixes in routes |
    | 7 | Simplicity & Constraints | Dependency count, lock file presence, `renovate.json`, `dependabot.yml`, explicit deny lists in docs |
-   | 8 | Migration & Compatibility | API version prefixes in routes, DB migration directories (`migrations/`, `alembic/`, `db/migrate/`), deprecation notices in docs, feature flag libraries |
+   | 8 | Migration & Compatibility | API version prefixes in routes, DB migration directories (`migrations/`, `alembic/`, `db/migrate/`), deprecation notices in docs, feature flag libraries. Also how changes to existing behaviour roll out (see 3a): an existing log-only or dry-run pattern, a log-line prefix, log metric filters or saved log queries, a documented read-only route to production data, rules in the repo's agent guidance file (CLAUDE.md, AGENTS.md) |
    | 9 | Internationalisation (i18n) | Locale directories, translation files (`.po`, `.json`, `.yaml` in `locales/`), string externalisation patterns, AI translation pipeline configs |
    | 10 | UX & Design Inputs | Component library / design-system signals (`.storybook/`, design tokens, `tailwind.config.*`, theme files, `components/ui`), accessibility linters (`eslint-plugin-jsx-a11y`, `axe`), design-file references (e.g. Figma links in README/docs). **Figma/design-file supply is OPTIONAL** — many features (APIs, backend, infra, refactors) have no design surface; classify **No Signal** and move on. |
 
@@ -131,6 +131,16 @@ Follow this execution flow:
    - Select top **8** questions maximum. If more remain, defer lowest-priority to "Deferred" with rationale.
 
    **Do NOT ask about testing.** Testing is not a charter category — strict TDD is a pipeline invariant owned by `/speckit.tasks` and `/speckit.implement`. Never add a testing principle to the charter or ask the user about test timing, type, mocking, or coverage.
+
+   **Migration & Compatibility — include rollout of changes to existing behaviour.** `/speckit.plan` checks production before changing existing behaviour, and ships stricter checks log-only first (steps 4d and 4e there). It reads these team-wide settings from the charter, under these field names:
+   - `PROD_READ_ROUTE`: the read-only route to production data (for example a reporting tool's SQL runner), and where saved queries for common set-ups live.
+   - `LOG_ONLY_PREFIX` and `ENFORCED_PREFIX`: the prefixes for log-only lines (suggest `LOG_ONLY_REJECT <check-name>`) and for fast-track refusals (suggest `ENFORCED_REJECT <check-name>`), plus the level production keeps and whether lines at that level page someone on call.
+   - `LOG_COUNT_METHOD`: how lines are counted: a log metric filter per region, or a saved log query.
+   - `LOG_ONLY_DURATION`: one release minimum; for low-traffic checks, a longer fixed time or a minimum number of requests.
+   - `FLAG_TURN_ON_OWNER`: who confirms "no wrong rejections", and who turns the flag on and owns the clean-up.
+   - `FAST_TRACK_TIMING`: weekday release with the author watching, or the normal release plus a check on the next working morning in each region.
+
+   If the repo's agent guidance file or the codebase already answers one, record it and do not ask. Otherwise ask about the gaps as one question per field (these count towards the 8-question limit and are exempt from the 5-word answer limit). If the limit runs out, record the rest as `TODO(<FIELD_NAME>)`. A valid answer is "not decided yet": record it as `TODO(<FIELD_NAME>)`. `/speckit.plan` asks for each `TODO` per feature instead. Alert thresholds are not a charter field: they belong to the regression process.
 
    **UX & Design Inputs — treat as optional.** Only ask if the feature/initiative has a user-facing surface. A valid, encouraged answer is "no UI / not applicable". When it does apply, the question covers: which component library or design system is the source of truth, where design assets come from and the handoff process (Figma is one option, not a requirement), and the accessibility standard to hold to.
 

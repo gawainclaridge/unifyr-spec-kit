@@ -59,6 +59,7 @@ Load only the minimal necessary context from each artifact:
 - Non-Functional Requirements
 - User Stories
 - Edge Cases (if present)
+- Adoption & Rollout
 
 **From plan.md:**
 
@@ -66,6 +67,7 @@ Load only the minimal necessary context from each artifact:
 - Data Model references
 - Phases
 - Technical constraints
+- Existing Implementation Reconciliation, Existing Behaviour Check, Production Check and Rollout Safety sections (for section E)
 
 **From tasks.md:**
 
@@ -74,6 +76,7 @@ Load only the minimal necessary context from each artifact:
 - Phase grouping
 - Parallel markers [P]
 - Referenced file paths
+- Release steps and Follow-up after release sections (if present)
 
 **From the Engineering Charter:**
 
@@ -121,6 +124,12 @@ Focus on high-signal findings. Limit to 50 findings total; aggregate remainder i
 - Non-functional requirements not reflected in tasks (e.g., performance, security)
 - **POC reconciliation** (only if plan.md's Existing Implementation Reconciliation section lists an existing implementation): a "Not in spec" or "Contradicts spec" row with no decision; a "Remove" row with no matching task in tasks.md; an "Add to spec" row where spec.md was not amended or has no Product sign-off; a "Keep" row that does not trace to a spec requirement. Treat a missing decision or missing Remove task as HIGH.
 - **Existing behaviour check**: plan.md has no Existing Behaviour Check section (HIGH: the spec's rules were never compared with today's code; for a plan made before this check existed, recommend re-running `/speckit.plan`); a "Contradicts spec" row with no decision or still "Ask the team"; a "Change the code" row with no matching task in tasks.md; a "Fix the spec" row where spec.md was not amended. Treat a missing decision or missing task as HIGH. Also flag a rule about statuses, permissions or money in spec.md that does not appear in the section's "Rules checked" list (MEDIUM).
+- **Production check and rollout safety**:
+  - HIGH: plan.md changes existing behaviour (Existing Behaviour Check rows that are "Spec changes it on purpose" or "Change the code") but has no Production Check or Rollout Safety section, or one of those changes has no row in them; a Production Check row still "Waiting for results"; an awkward set-up with no decided outcome; a Rollout Safety row with no confirmed classification, or with a detail missing from its details block; a stricter change classified "None"; a stricter change marked "Could not check" that is neither log-only nor a confirmed security fix.
+  - HIGH, log-only rows: no tests for flag off (passes and logs), flag on (rejects) and flag missing (treated as off); no task or release step putting the flag, off, in every region's production config; no task or release step for the line count; a log line below the level production keeps, with no agreed prefix, or logging values users typed.
+  - HIGH, fast-track rows: no tests for flag on and flag off; no alert release step; a watcher given as a role, not a name; no watch time for each region.
+  - MEDIUM: no Follow-up after release tasks for a log-only or fast-track row, or follow-up tasks with no owner or target; an awkward set-up from the Production Check that no test uses; Production Check exposure larger than the spec's Adoption & Rollout section, or that section gives no number, with no clarification; ERROR lines that page on call with no agreed exclusion for the prefix.
+  - Do not report Release steps or Follow-up after release tasks as "tasks with no mapped requirement": they map to the Rollout Safety row they name.
 
 #### F. Inconsistency
 

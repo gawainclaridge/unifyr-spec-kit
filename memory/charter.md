@@ -62,6 +62,18 @@
 <!-- Example: "All persistent storage uses PostgreSQL with Alembic migrations",
      "Auth via OAuth2 with JWT tokens", "All user-facing strings externalised for AI translation",
      "Breaking changes require migration plan with rollback strategy" -->
+<!-- Example (Changing existing behaviour — read by /speckit.plan steps 4d and 4e):
+       - PROD_READ_ROUTE: SQL through <reporting tool>, US and EU separately;
+         saved queries for forms, fields, flags and features by customer live in <place>.
+       - LOG_ONLY_PREFIX: `LOG_ONLY_REJECT <check-name>`; ENFORCED_PREFIX: `ENFORCED_REJECT
+         <check-name>`. ERROR level, customer id and request or trace id, field names only
+         (never values users typed). If ERROR pages on call, exclude both prefixes from paging.
+       - LOG_COUNT_METHOD: CloudWatch metric filter on the prefix, per region.
+       - LOG_ONLY_DURATION: at least one release; low-traffic checks wait for <N> requests.
+       - FLAG_TURN_ON_OWNER: the reviewer confirms no wrong rejections on the follow-up
+         ticket; the tech lead turns the flag on (with Product when customers will notice).
+       - FAST_TRACK_TIMING: normal release; a named watcher checks the alert on the first
+         working morning in each region. Alert thresholds come from the regression process. -->
 
 ## [SECTION_3_NAME]
 <!-- Example: Development Workflow, Quality Gates, Deployment Architecture, etc. -->

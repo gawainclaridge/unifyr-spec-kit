@@ -48,7 +48,21 @@ This is **Stage 4 (Planning)** of the Unifyr process:
 
 ## Outline
 
-1. **Setup**: Run `{SCRIPT}` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH, CHARTER. `CHARTER` is the absolute path to this work's Engineering Charter (beside project.md when in a project, else in the feature dir). The script also emits a `CONSTITUTION` field as a deprecated alias of the same path, and resolves a legacy `constitution.md` automatically when no `charter.md` exists yet. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Setup**: Run `{SCRIPT}` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH, CHARTER, PLAN_MODE, PLAN_BACKUP. If the user input contains `--fresh`, add `--fresh` (bash) or `-Fresh` (PowerShell) to the script call, and leave that word out when reading the rest of the input. `CHARTER` is the absolute path to this work's Engineering Charter (beside project.md when in a project, else in the feature dir). The script also emits a `CONSTITUTION` field as a deprecated alias of the same path, and resolves a legacy `constitution.md` automatically when no `charter.md` exists yet. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+
+1b. **New plan or update** (from `PLAN_MODE`):
+
+- **`new`**: there was no plan, so `plan.md` is the blank template. Run every step below.
+- **`update`**: `plan.md` already exists and the script left it alone. It holds decisions and answers from earlier runs. Read it first, then:
+  - Keep every recorded decision, answer, count, name and date, and every Sign-Off row, unless this run changes it.
+  - Redo only what is open: Existing Behaviour Check rows still **Ask the team** (the team's answer should now be in the spec's Clarifications) or with no decision; Existing Implementation Reconciliation rows with no decision; Production Check rows **Waiting for results**; awkward set-ups with no decided outcome; Rollout Safety rows not confirmed or missing a detail.
+  - Compare the plan's **Spec Version** with the spec's current version. If the spec has changed, re-check the parts of the plan that depend on what changed, including steps 4c to 4e for any new or changed rule, and update the Spec Version.
+  - Do what the user input asks for.
+  - Do not ask again a question the plan already answers, unless the spec changed what it depends on.
+  - If the plan was made from an older template and is missing a section (for example Production Check or Rollout Safety), add the section from the template and fill it.
+  - If a decision changes, set the Sign-Off rows it affects back to Pending, and say so in the report.
+  - In the report, list what this run changed in the plan, and what it left as it was.
+- **`fresh`**: the user asked to start again. The old plan was saved to `PLAN_BACKUP`, and `plan.md` is the blank template. Run every step below. Tell the user where the backup is.
 
 2. **Verify prerequisites**:
    - **Charter finalized**: Check if the file at `CHARTER` (from step 1) exists and is finalized
@@ -137,9 +151,54 @@ This is **Stage 4 (Planning)** of the Unifyr process:
   - **Fix the spec**: the current behaviour is right. Product must amend spec.md and sign off first (same rule as step 4).
   - **Ask the team**: it is a product decision the engineer should not make alone. Stop planning this item and recommend `/speckit.clarify` so Product, Engineering and QA decide it together.
 
-  Give a recommended option with a one-line reason. Default to **Change the code** when the spec's rule protects money, permissions or data visibility. If existing customers or data depend on the current behaviour, say so: that is an Adoption & Rollout question too. Wait for the answer before the next item. Every **Contradicts spec** row needs one of the three decisions before the plan is finished. "Ask the team" is a valid decision for now, but `/speckit.tasks` will stop until the team has answered it and the row is re-decided here.
+  Give a recommended option with a one-line reason. Default to **Change the code** when the spec's rule protects money, permissions or data visibility. If existing customers or data depend on the current behaviour, say so: that is an Adoption & Rollout question too. Wait for the answer before the next item. Every **Contradicts spec** row needs one of the three decisions before the plan is finished. "Ask the team" is a valid decision for now, but `/speckit.tasks` will stop until the team has answered it and the row is re-decided. To re-decide it, run `/speckit.plan` again (it updates the existing plan and keeps every other answer), or edit the row in plan.md.
 - **Keep it bounded**: check the rules the spec makes, not the whole product. List the rules you checked, so a reviewer can see what was and was not covered.
 - **Record**: write the table and decisions into the plan's Existing Behaviour Check section. Rows decided **Change the code** become tasks in `/speckit.tasks`.
+
+4d. **Production check (look at production first)**: Step 4c reads the code. The code and the test data do not show how customers have actually set things up. A check written from the code alone can reject set-ups that only exist in production. Before designing the change, find out how customers use the thing it changes.
+
+- **Which changes count**: every change in this plan to something existing customers already see or do. That includes every 4c row that is **Spec changes it on purpose** or decided **Change the code**, and any other change you find. Examples: a new required-field check, a new validation rule, a size or rate limit, a new permission check, a refused login, a change to how a stored setting is read, removing or rewriting content customers saved. If you are not sure, it counts.
+- **Does not count**: a brand-new capability behind its own feature flag that is off for everyone, even when it sits on an existing screen. The flag already controls who sees it. Its flag must still exist, off, in the production config of every region. If the new capability reads existing data (for example a partner's tier), still note in the Production Check the data states it must handle (for example partners with no tier), so they get test scenarios.
+- **If nothing counts**: write "Not needed: no change to existing behaviour (<reason>)" in both the Production Check and Rollout Safety sections, and go to step 5.
+- **What to look at**, for each change that counts:
+  - **Configuration**: how customers have set it up. For forms and fields: required, read-only, display conditions, fields that exist for a flow but are not on its form.
+  - **Data states**: existing records the change would treat differently: empty values, old values, records created before a rule existed.
+  - **Usage**: how many customers are **exposed** (they have the set-up) and how many are **active** (they used it in the last 30 days). Where possible, also count the requests or records the new rule would have treated differently in that time (for example "leads registered with the hidden required field empty"), and how often that happens per day. The rate matters for how long log-only runs and for any alert.
+  - **Regions**: each production region separately (for example US and EU). They have different customers and can be set up differently.
+- **Write the queries**: draft read-only queries (SELECT only) that return counts and customer or partner ids, never their data. Do not query production yourself. Give the queries to the engineer with the read-only route the charter names (if any). Never change production while looking.
+- **Record**: for each change: what was looked at, the date, the counts per region, the query (or a link to where it is saved, so it can be run again before the flag is turned on), and who ran it. Do not paste customer data, partner data or values users typed into the plan. If the engineer can run the queries now, wait for the counts. If not, record the row as **Waiting for results** and carry on; the engineer fills in the counts in plan.md later. If a query cannot be run at all, record **Could not check** with the reason.
+- **Use what you found**:
+  - **A set-up the spec gives no outcome for** (for example a required field that is hidden, so nobody can fill it in): stop on this change. Describe the set-up and the counts, and recommend `/speckit.clarify` so Product, Engineering and QA decide what should happen to it. Do not guess the expected result.
+  - **A working flow that will stop working for exposed customers** (for example emailed links that will fail): say so, with the counts, and ask the engineer: "Is there a way to make this change without breaking them?" Record the answer. If the answer changes what the spec asks for, recommend `/speckit.clarify`.
+  - **Exposure the spec does not expect**: if the counts are larger than the spec's Adoption & Rollout section expects, or that section gives no number, show the counts and recommend `/speckit.clarify` so the cohort is a decision on the record.
+  - Add each awkward set-up whose outcome is decided to the Testing Scenarios (step 6), so the tests cover what production actually holds.
+
+4e. **Rollout safety: log-only or fast track**: A change that enforces more can break customers on its first day, before anyone notices. For each change that counts in step 4d, classify it and show the engineer the table. Ask the engineer to confirm or correct each row, one at a time, before moving on.
+
+- **Security fix**: the change closes a security hole. → **Fast track**: it ships enforcing, because log-only would leave the hole open. A security fix is usually also stricter; when it is both, it is a security fix once the engineer confirms.
+- **Stricter**: the change enforces more or makes something stricter, and is not a security fix: a new required-field check, a new validation rule, a tighter size or rate limit, a new or narrower permission check, a narrower set of accepted values, removing content customers saved. → **Log-only first**. A stricter change marked **Could not check** in step 4d is always log-only first.
+- **Not stricter**: nothing is rejected, refused, blocked or removed that was allowed before. → **None**. Step 4d still applies.
+
+**Team-wide settings**: the charter should name the log-only prefix (`LOG_ONLY_PREFIX`), the fast-track prefix (`ENFORCED_PREFIX`), how lines are counted (`LOG_COUNT_METHOD`), how long log-only runs (`LOG_ONLY_DURATION`) and who turns flags on (`FLAG_TURN_ON_OWNER`). For each one the charter leaves as `TODO(...)` or does not mention, ask the engineer for this feature, one question each, suggesting the default given below. Record the answers in the plan.
+
+**Log-only first** means one flag and one deploy. The new rule ships behind a feature flag that makes it live. The flag is off on release, so the rule only reports: when it would block or reject something, it writes a log line and carries on as before. Nothing is blocked. When the log shows no wrong rejections, the flag is turned on and the rule enforces, with no new code or deploy. The log-only line is written only while the flag is off. A clean-up later removes the flag and the log-only branch. For each log-only row, record:
+
+- **Flag**: its code name. It must exist in the production config of every region and be off in all of them. If the flag is missing from a region's config, the code must treat it as off (log-only). It must also be settable in the test environment, so QA can test both states.
+- **Log line**: written at the level production actually keeps (check the repo's agent guidance file; it is often ERROR). If ERROR lines page someone on call in this product, agree with the engineer how log-only lines are kept out of paging (for example a paging filter that excludes the prefix), and record it. The line starts with the log-only prefix (default `LOG_ONLY_REJECT <check-name>`). It includes the customer id, the request or trace id, the rule that failed and the names of the fields or settings involved. It never includes values users typed.
+- **How lines are counted**: how someone answers "how many requests would have been rejected, and for which customers" without reading logs by hand. For example a log metric filter (a saved rule in the log tool that counts lines matching the prefix) in each region, or a saved log query anyone can run.
+- **How long**: at least one release. If step 4d shows a low rate, one release may show nothing: set a longer time or a minimum number of requests seen, using the rate from step 4d.
+- **Turning it on**: who reviews the log lines against step 4d's counts, who confirms there are no wrong rejections (a line where the input was valid), and who turns the flag on (with Product, if customers will notice). Names or roles are fine. Say whether the flag is turned on in all regions together or region by region. Give the target as a date, or as "release + N days" when the release date is not known yet.
+- **Rolling back**: turn the flag off. No deploy needed.
+
+**Fast track** means the fix ships enforcing, so step 4d is the main check before release. For each fast-track row, record:
+
+- **Log line**: every time the new rule blocks, refuses or removes something. Same level and fields as log-only lines, but its own prefix (default `ENFORCED_REJECT <check-name>`), so real refusals are never mixed up with log-only "would have rejected" lines.
+- **Alert**: on that log line, in every region, live when the release goes out. Alert thresholds are owned by the regression process, not by this plan: record who sets it, and give them step 4d's exposure counts and daily rate, so an alert means more customers are affected than expected.
+- **Watcher**: a named person (a name, not a role) who checks the alert and the count when traffic first reaches the change, and can act on it. Record a watch time in each region's working hours. A weekend release reaches real traffic on the next working morning in each region, which is a different time in the US and in Europe.
+- **Flag**: on at release, so the rule can be switched off without a deploy. If the flag is missing from a region's config, the code must treat it as on (enforcing), so the hole stays closed. Switching it off reopens the hole, so record who makes that call. Once the fix has run cleanly, a clean-up removes the flag.
+- **Browser-only changes** (for example a change that only affects what the page shows): there is no server log line to alert on. Say so. Step 4d has to find the affected customers, and the watcher checks their pages after release.
+
+Record the table and these details in the plan's Rollout Safety section. `/speckit.tasks` stops on a row with no confirmed classification, or a log-only or fast-track row with a detail missing.
 
 5. **Execute plan workflow**: Follow the structure in IMPL_PLAN template to:
    - Fill Technical Context — based on charter decisions (see step 3b), mark genuine unknowns as "NEEDS CLARIFICATION"
@@ -155,9 +214,12 @@ This is **Stage 4 (Planning)** of the Unifyr process:
    - Generate happy path test scenarios
    - Generate edge case test scenarios
    - Generate error handling test scenarios
+   - Add a scenario for each awkward set-up the Production Check (step 4d) found, with the outcome the spec decides for it
+   - For each log-only row in Rollout Safety (step 4e): flag off, input the rule would reject (the request passes and the log line is written); flag off, valid input (no log line); flag on (the request is rejected, and no log-only line is written)
+   - For each fast-track row: flag on (the request is refused and the line is written); flag off (the old behaviour comes back)
    - Add to plan.md "Testing Scenarios" section
 
-7. **Initialize Sign-Off table** in plan.md with "Pending" statuses
+7. **Initialize Sign-Off table** in plan.md with "Pending" statuses (new or fresh plans only; in update mode, keep it as step 1b says)
 
 8. **Fill Spec Reference section** in plan.md:
    - Link to source spec.md
@@ -166,6 +228,8 @@ This is **Stage 4 (Planning)** of the Unifyr process:
 
 9. **Stop and report**: Command ends after Phase 2 planning. Report branch, IMPL_PLAN path, and generated artifacts. If the Clarify Status is anything other than `Complete`, repeat the clarify warning from step 2 at the end of the report.
    - Include summary of Testing Scenarios generated
+   - Production Check: rows with counts, rows **Waiting for results**, rows **Could not check**
+   - Rollout Safety: how many changes are log-only, fast track or none
    - Note Sign-Off status (all Pending for new plans)
 
 ## Phases

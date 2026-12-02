@@ -138,6 +138,10 @@ Once a feature specification exists, this command creates a comprehensive implem
 5. **Quickstart Validation**: Produces a quickstart guide capturing key validation scenarios
 6. **Existing Implementation Reconciliation**: When a POC or existing code covers the feature, inventories what the code actually does and compares it to the spec. Anything the code does that the spec does not say (or says differently) gets an explicit Remove / Defer / Add-to-spec decision before tasks are generated
 7. **Existing Behaviour Check**: Always runs. Compares the spec's rules about things that already exist in the product (statuses, permissions, roles, money, visibility) with what today's code does. Each conflict the spec does not explicitly intend gets a Change the code / Fix the spec / Ask the team decision before tasks are generated
+8. **Production Check**: For every change to existing behaviour, records how customers use it in production (configuration, data states, usage, each region), from read-only queries that return counts and ids only. Awkward set-ups found become test scenarios
+9. **Rollout Safety**: Classifies each change. Stricter changes ship log-only first (behind a flag, off on release, logging what they would reject); security fixes ship enforcing with a log line, an alert and a named watcher. `/speckit.tasks` adds the flag, log line, both-flag-state tests and a Follow-up after release list, which `/speckit.taskstoissues` raises as its own ticket
+
+Re-running `/speckit.plan` updates the existing plan instead of starting again: recorded decisions are kept, and only open rows and the parts a changed spec affects are redone. `--fresh` starts from blank after backing the old plan up.
 
 ### The `/speckit.tasks` Command
 
