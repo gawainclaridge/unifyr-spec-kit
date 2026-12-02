@@ -189,7 +189,8 @@
   breaking change or schema migration live in the plan's Migration Plan, not here.
 
   Draft your best answer at spec time; /speckit.clarify will refine it with the
-  team. If the feature does not affect any existing customers
+  team. If this changes existing behaviour, /speckit.plan measures the real
+  cohort in production (read-only) and flags it if the numbers differ from yours. If the feature does not affect any existing customers
   (net-new product with no current users, internal refactor, doc-only change),
   replace the bullets with the single line:
   "No existing-customer impact — <reason>." and omit the rest.

@@ -228,6 +228,9 @@ alongside the change. Source: Experience Vision, Functional Requirements, Edge C
 1. [A step QA can do in the product, and what they should see.] (AC 1)
 2. [...] (AC 2)
 3. [A "still works" check: existing behaviour that must not change.] (FR-005)
+4. [Only for a log-only change: with the flag off, the input the new rule would reject still goes
+   through, and the log line is written. With the flag on, it is rejected. For a fast-track fix: with
+   the flag on it is refused; with the flag off the old behaviour comes back.]
 
 [Build the steps from the Acceptance Scenarios, the Functional Requirements this story covers, the
 Independent Test line, Edge Cases, and any verification tasks in tasks.md. Every Acceptance Scenario
@@ -237,11 +240,13 @@ shown in sprint review.]
 
 ### Risk
 [What could break or who could be affected, and how to recover. Source: Edge Cases, the "Why this
-priority" line, plan.md. If nothing material, write "Low: [one-line reason]". Never leave this out.]
+priority" line, plan.md (including the Production Check counts and the Rollout Safety rollback). If
+nothing material, write "Low: [one-line reason]". Never leave this out.]
 
 ### Release note
-[Optional. How the change must be released, e.g. several steps in order, or both regions.
-Source: plan.md, tasks.md phases, Functional Requirements about releases.]
+[Optional. How the change must be released, e.g. several steps in order, or both regions, or "ships
+log-only: flag <flag> off in every region". Source: plan.md, tasks.md phases, Functional Requirements
+about releases.]
 
 ### Note for Support and CSM
 [Optional. What customer-facing teams must know or must not promise. Source: Adoption & Rollout,
@@ -384,6 +389,18 @@ Epic (Feature)
    - Render each as a checklist item showing its status from tasks.md (see **Task status** under **Story Ticket Format**). The `Tasks:` line above the checklist links to the story's phase in tasks.md.
    - Task descriptions stay as written in tasks.md. Code names are fine here, because this section is for engineers.
    - Do NOT create Sub-task issues.
+
+3b. **Follow-up after release** (only if tasks.md has that section): create one more ticket in the same Epic, at the same time as the stories, so turning the flag on and cleaning up is not forgotten when the stories close.
+
+- One ticket per flag. Title in product terms, following the **Title** rules (no code names), e.g. "Start enforcing required fields on lead registration and remove the old path", or "Check the inactive-user login fix after release".
+- Issue type: same choice as in **Check the Jira project first** (propose "Tech Debt" if the project has it, and confirm).
+- Description: what the check does, the Production Check counts it should match, how the log lines are counted, how long to wait, and the Release steps and Follow-up tasks as a checklist. Name who reviews, who confirms "no wrong rejections" and who turns the flag on, from plan.md. Add a **Note for Support and CSM**: turning the flag on is when customers notice the change.
+- Feature Flag field: the flag's code name. Due date: the target from plan.md if it is a date. If it is "release + N days", leave the due date empty and say in the description that it is set when the release date is known.
+- Link it to the story that ships the flag (for example "is blocked by"). Replace `[JIRA-FOLLOWUP-KEY]` in tasks.md with its key.
+- For GitHub: create the same as an issue, with the flag name in the body.
+- On `--sync`: if `[JIRA-FOLLOWUP-KEY]` holds a real key, the ticket exists: refresh its checklist only. Create it only if the placeholder is still there. Never change its status, assignee or due date.
+
+**Security fixes**: when a story or follow-up ticket is for a fast-track security fix, describe what changes and who is affected. Do not describe how the hole could be used, and do not add reproduction steps that would let someone use it, because tickets are widely read. If the project has a security or bug issue type, propose it for the story and confirm with the user.
 
 4. **If per-story mode (tasks-us*.md files exist)**:
    - Process each story task file as a single Story ticket (its tasks become that Story's checklist, per step 3)

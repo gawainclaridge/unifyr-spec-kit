@@ -186,6 +186,34 @@ Examples of foundational tasks (adjust based on your project):
 
 ---
 
+## Release steps *(only when plan.md's Rollout Safety has log-only or fast-track rows; delete otherwise)*
+
+**Purpose**: Work a person does outside the code, before or at release. Not done by `/speckit.implement`.
+Each task names the system or person instead of a file path.
+
+- [ ] TXXX [Log-only: <change>] Set flag `<flag>` off in [region]'s production config ([system]), if that config is not in the repo
+- [ ] TXXX [Log-only: <change>] Set up the line count for `[LOG-ONLY PREFIX] <check-name>` in every region ([metric filter / saved query, where])
+- [ ] TXXX [Fast track: <change>] Alert on `[ENFORCED PREFIX] <check-name>` in every region ([system]); threshold from [regression process owner]
+- [ ] TXXX [Log-only or fast track] Keep the prefix out of on-call paging ([how]), if the plan agreed it
+
+---
+
+## Follow-up after release *(only when plan.md's Rollout Safety has log-only or fast-track rows; delete otherwise)*
+
+**Purpose**: Work that happens after the release, not during `/speckit.implement`. `/speckit.taskstoissues`
+raises it as its own ticket, with a date, so it is not forgotten when the story closes.
+
+**Follow-up ticket**: [JIRA-FOLLOWUP-KEY]
+
+- [ ] TXXX [Log-only: <change>] After [how long, from plan.md], compare the log lines with the Production Check counts. Review every distinct customer and field.
+- [ ] TXXX [Log-only: <change>] [Name/role] confirms no wrong rejections (a line where the input was valid). Record it on the ticket.
+- [ ] TXXX [Log-only: <change>] [Name/role] turns flag `<flag>` on [in every region / region by region] (with Product, if customers will notice)
+- [ ] TXXX [Log-only: <change>] Remove flag `<flag>` and the log-only branch in [file path]
+- [ ] TXXX [Fast track: <change>] [Watcher] checks the alert and the count at [US time] and [EU time] after release [and the found customers' pages, if browser-only]
+- [ ] TXXX [Fast track: <change>] Remove flag `<flag>` once the fix has run cleanly, by [date or release + N days]
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
