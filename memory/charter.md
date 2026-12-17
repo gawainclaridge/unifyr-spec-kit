@@ -63,6 +63,8 @@
      "Auth via OAuth2 with JWT tokens", "All user-facing strings externalised for AI translation",
      "Breaking changes require migration plan with rollback strategy" -->
 <!-- Example (Changing existing behaviour — read by /speckit.plan steps 4d and 4e):
+       - CONFIG_CENSUS: <private repo or folder> of CSV files per region, refreshed daily;
+         read its README first; customer ids and names may appear in plans and tickets.
        - PROD_READ_ROUTE: SQL through <reporting tool>, US and EU separately;
          saved queries for forms, fields, flags and features by customer live in <place>.
        - LOG_ONLY_PREFIX: `LOG_ONLY_REJECT <check-name>`; ENFORCED_PREFIX: `ENFORCED_REJECT

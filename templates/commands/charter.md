@@ -134,6 +134,7 @@ Follow this execution flow:
 
    **Migration & Compatibility — include rollout of changes to existing behaviour.** `/speckit.plan` checks production before changing existing behaviour, and ships stricter checks log-only first (steps 4d and 4e there). It reads these team-wide settings from the charter, under these field names:
    - `PROD_READ_ROUTE`: the read-only route to production data (for example a reporting tool's SQL runner), and where saved queries for common set-ups live.
+   - `CONFIG_CENSUS`: a read-only, regularly refreshed export of customer configuration and usage that AI assistants may read directly (for example CSV files in a private repository): where it is, how often it refreshes, whether customer names may appear in plans and tickets, and where its README is. "None" is a valid answer: `/speckit.plan` then drafts queries for everything.
    - `LOG_ONLY_PREFIX` and `ENFORCED_PREFIX`: the prefixes for log-only lines (suggest `LOG_ONLY_REJECT <check-name>`) and for fast-track refusals (suggest `ENFORCED_REJECT <check-name>`), plus the level production keeps and whether lines at that level page someone on call.
    - `LOG_COUNT_METHOD`: how lines are counted: a log metric filter per region, or a saved log query.
    - `LOG_ONLY_DURATION`: one release minimum; for low-traffic checks, a longer fixed time or a minimum number of requests.
