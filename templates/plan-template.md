@@ -76,13 +76,16 @@
   "Not needed: no change to existing behaviour (<reason>)" here and in Rollout Safety, and delete both tables.
   Counts and customer or partner ids only: never their data, and never values users typed.
   "Exposed" = has the set-up. "Active" = used it in the last 30 days.
+  If a configuration census covers the change, use it first: give the census file and its export date,
+  and "census" in Run by. Anything it does not cover says "census: not covered" and gets a query.
   A row still "Waiting for results" is filled in when the counts arrive: edit it here, or run
   /speckit.plan again (it updates this plan and keeps every other answer).
 -->
 
-| Change | What was looked at | Date | US | EU | Query (or link) | Run by |
-|--------|--------------------|------|----|----|-----------------|--------|
+| Change | What was looked at | Date | US | EU | Query, census file (or link) | Run by |
+|--------|--------------------|------|----|----|------------------------------|--------|
 | [e.g., Lead registration: new required-field check] | [Forms with a required field that is hidden or not on the form; leads registered with it empty, last 30 days] | [YYYY-MM-DD] | [N exposed, M active, R a day] | [N exposed, M active, R a day] | [link to saved query] | [name] |
+| [e.g., Turn a setting on by default] | [Customers with the setting off today] | [census export date] | [N customers: ids] | [N customers: ids] | [census file, e.g. us/settings.csv] | census |
 | [e.g., ...] | | | | | | Could not check: [reason] / Waiting for results |
 
 **Awkward set-ups found**: [each set-up, its counts, and the outcome the spec decides for it (added to Testing Scenarios), or "sent to /speckit.clarify"]
